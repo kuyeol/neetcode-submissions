@@ -4,7 +4,7 @@
  HashMap<String, List<String>> map = new HashMap<>(); //생성
 ```
 ```java
-return map.values().stream().toList(); //반환
+return map.values().stream().toList(); // List<List<String>> 반환
 ```
 
 ## 중복키와 신규키의 경우를 포함한 데이터 저장
