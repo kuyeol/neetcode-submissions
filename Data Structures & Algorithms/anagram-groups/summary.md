@@ -1,10 +1,13 @@
 
 ## `List<List<String>>` 의 결과 반환에 사용 데이터 구조
 ```java
- HashMap<String, List<String>> map = new HashMap<>(); //생성
+// 초기화
+ HashMap<String, List<String>> map = new HashMap<>(); 
 ```
 ```java
-return map.values().stream().toList(); // List<List<String>> 반환
+// List<List<String>> 반환
+a. return map.values().stream().toList(); 
+b. return new ArrayList<>(map.values());
 ```
 
 ## 중복키와 신규키의 경우를 포함한 데이터 저장
