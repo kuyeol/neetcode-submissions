@@ -6,12 +6,21 @@ map.merge(key,1,Integer::sum);
 
 ## `HashMap` 의 조건을 만족하는 상위 k개의 요소를 필터링 한 뒤 $\\left\\{ 키_k \\right\\}$ 반환
 
-- 분할 변환 구조
+- 변환 구조
 ```java
-Set<String> keySet = map.keySet();
-List<String> keyList = new ArrayList<>(keySet);
-keyList.sort(Comparator.reverseOrder());
+// 배열과 리스트 공통 구조
+Set<Map.Entry<Integer, Integer>> ent = map.entrySet();
+Stream<Map.Entry<Integer, Integer>> entryStream = ent.stream()
+                                                     .sorted(Map.Entry.<Integer, Integer>comparingByValue().reversed())
+                                                     .limit(2);
+
+// Stream 호출 시 재사용 불가
+// 배열 반환 : int[] array = entryStream.mapToInt(Map.Entry::getKey).toArray();
+// 리스트 반환 : List<Integer> list = entryStream.map(Map.Entry::getKey).toList();
+
 ```
+
+
 
 - 배열
 ```java
@@ -35,9 +44,10 @@ List<Integer> list = map.entrySet().stream()
 
 ### 추가 메서드
 ```java
-> //특정 값에 대한 제거
-> var x =....;
-> map.values().removeIf(v->v==x);
+//특정 값에 대한 제거
+var x =....;
+map.values().removeIf(v->v==x);
+map.values().removeIf(v -> Objects.equals(v, x));
 ```
 
 
