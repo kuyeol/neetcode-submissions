@@ -25,19 +25,17 @@ jobs:
           BEFORE="${{ github.event.before }}"
           AFTER="${{ github.sha }}"
 
-          git diff --diff-filter=A --name-only "$BEFORE" "$AFTER" \
-            -- 'Data Structures & Algorithms/' \
-            > added_files.txt
+          git diff --diff-filter=A --name-only \
+            "$BEFORE" "$AFTER" > added_files.txt
 
-          DIRS=$(awk -F/ 'NF >= 3 {
-            print $1 "/" $2 "/" $3
-          }' added_files.txt | sort -u)
+          awk -F/ '
+            $1 == "Data Structures & Algorithms" &&
+            NF >= 4 {
+              print $1 "/" $2
+            }
+          ' added_files.txt | sort -u > directories.txt
 
-          {
-            echo "directories<<EOF"
-            echo "$DIRS"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+          
 
       - name: Generate files
         if: steps.detect.outputs.directories != ''
@@ -49,7 +47,9 @@ jobs:
 
             mkdir -p "$dir"
 
-            echo "# ${dir##*/}" > "$dir/summary.md"
+            if [ ! -f "$dir/summary.md" ]; then
+              echo "# ${dir##*/}" > "$dir/summary.md"
+            fi
 
           done <<< "$DIRS"
 
