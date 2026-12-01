@@ -26,7 +26,7 @@ jobs:
           AFTER="${{ github.sha }}"
 
           git diff --diff-filter=A --name-only "$BEFORE" "$AFTER" \
-            -- 'neetcode-submissions/Data Structures & Algorithms/' \
+            -- 'Data Structures & Algorithms/' \
             > added_files.txt
 
           DIRS=$(awk -F/ 'NF >= 3 {
