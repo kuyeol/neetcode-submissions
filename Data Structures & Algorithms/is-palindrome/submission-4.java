@@ -1,0 +1,36 @@
+class Solution {
+    public static boolean isPalindrome(String s) {      
+        int first = 0;
+        int last = s.length() - 1;
+        while (first < last) {
+            while (first < last && !isAlphabet(s ,first) ) {
+                first++;
+            }
+            while (first < last && !isAlphabet(s ,last)) {
+                last--;
+            }
+            if (toLowChar(s,first) != toLowChar(s,last)) {
+                return false;
+            }
+            first++;
+            last--;
+        }
+        return true;
+    }
+
+
+    public static char toLowChar(String s,int i){
+        return Character.toLowerCase(s.charAt(i));
+    }
+
+     public static boolean isAlphabet(String s, int i){
+        return isAlphabet(s.charAt(i));
+     }   
+
+    public static boolean isAlphabet(char c) {
+        boolean isUpper = c >= 'A' && c <= 'Z';
+        boolean isLower = c >= 'a' && c <= 'z';
+        boolean isNum = c >= '0' && c <= '9';
+        return isUpper || isLower || isNum;
+    }
+}
