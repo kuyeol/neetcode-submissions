@@ -3,7 +3,7 @@ name: Detect New NeetCode Directory
 on:
   push:
     paths:
-      - 'neetcode-submissions/Data Structures & Algorithms/**'
+      - 'Data Structures & Algorithms/**'
 
 permissions:
   contents: write
