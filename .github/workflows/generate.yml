@@ -49,13 +49,46 @@ jobs:
           DIRS: ${{ steps.detect.outputs.directories }}
         shell: bash
         run: |
-          while IFS= read -r dir; do
-            [ -z "$dir" ] && continue
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
 
-            if [ ! -f "$dir/summary.md" ]; then
-              printf '# %s\n' "${dir##*/}" > "$dir/summary.md"
-            fi
-          done <<< "$DIRS"
+          for directory in os.environ["DIRS"].splitlines():
+              folder = Path(directory)
+              if not directory or (folder / "summary.md").exists():
+                  continue
+
+              summary = ""
+              for java_file in sorted(folder.glob("submission-*.java")):
+                  lines = java_file.read_text(encoding="utf-8").splitlines()
+                  comments = []
+                  started = False
+
+                  for line in lines:
+                      stripped = line.strip()
+
+                      if not stripped:
+                          if started:
+                              break
+                          continue
+
+                      if stripped.startswith("//"):
+                          started = True
+                          comments.append(stripped[2:].strip())
+                      elif started:
+                          break
+                      else:
+                          break
+
+                  summary = "\n".join(comments).strip()
+                  if summary:
+                      break
+
+              if not summary:
+                  summary = f"# {folder.name}"
+
+              (folder / "summary.md").write_text(summary + "\n", encoding="utf-8")
+          PY
 
       - name: Commit generated files
         if: steps.detect.outputs.directories != ''
