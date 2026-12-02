@@ -16,50 +16,56 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Detect new directories
         id: detect
         shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
         run: |
-          BEFORE="${{ github.event.before }}"
-          AFTER="${{ github.sha }}"
-
-          git diff --diff-filter=A --name-only \
-            "$BEFORE" "$AFTER" > added_files.txt
+          if [[ "$BEFORE" =~ ^0+$ ]]; then
+            git ls-tree -r --name-only "$AFTER" > changed_files.txt
+          else
+            git diff --diff-filter=A --name-only "$BEFORE" "$AFTER" > changed_files.txt
+          fi
 
           awk -F/ '
-            $1 == "Data Structures & Algorithms" &&
-            NF >= 4 {
+            $1 == "Data Structures & Algorithms" && NF >= 3 {
               print $1 "/" $2
             }
-          ' added_files.txt | sort -u > directories.txt
+          ' changed_files.txt | sort -u > directories.txt
 
-          
+          {
+            echo "directories<<EOF"
+            cat directories.txt
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Generate files
+      - name: Generate summary files
         if: steps.detect.outputs.directories != ''
         env:
           DIRS: ${{ steps.detect.outputs.directories }}
+        shell: bash
         run: |
           while IFS= read -r dir; do
             [ -z "$dir" ] && continue
 
-            mkdir -p "$dir"
-
             if [ ! -f "$dir/summary.md" ]; then
-              echo "# ${dir##*/}" > "$dir/summary.md"
+              printf '# %s\n' "${dir##*/}" > "$dir/summary.md"
             fi
-
           done <<< "$DIRS"
 
       - name: Commit generated files
+        if: steps.detect.outputs.directories != ''
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add .
+          git add -- 'Data Structures & Algorithms'
           git diff --cached --quiet || {
-            git commit -m "Auto generate directory README"
+            git commit -m "Auto generate directory summaries"
             git push
           }
